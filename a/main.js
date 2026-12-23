@@ -20,7 +20,7 @@ if (renderer) start();
 
 function start() {
   const STEP = 9;                       // metres walked per screen of scroll
-  const HW = small ? 3.6 : 5.6, H = 6;  // half width and height of the hall
+  const R0 = small ? 4.1 : 5.7, CY = 2.9;  // radius of the tunnel and height of its centre
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, 1, .1, 260);
   const col = h => new THREE.Color(h);
@@ -30,30 +30,24 @@ function start() {
   const SEAM = `float seam(float z){return sin(z*.21)*.9+sin(z*.53+1.)*.35+sin(z*1.7)*.09;}`;
   const seam = z => Math.sin(z * .21) * .9 + Math.sin(z * .53 + 1) * .35;
 
-  // ---- hall, sized after layout
-  const hallMat = floor => new THREE.ShaderMaterial({
-    uniforms: G, side: THREE.DoubleSide, vertexShader: VERT, fragmentShader: `
-    varying vec3 vW;uniform float uTime;${NOISE}${FOG}${SEAM}
+  // ---- the tunnel: one round felt tube whose floor curves up into the walls
+  const tubeAt = (a, r = R0) => { const y = CY + Math.cos(a) * r; return [Math.sin(a) * r, (y + Math.sqrt(y * y + .5)) / 2]; }; // a = 0 is the top
+  const tubeMat = new THREE.ShaderMaterial({ uniforms: G, side: THREE.DoubleSide, vertexShader: VERT, fragmentShader: `
+    varying vec3 vW;varying vec2 vUv;uniform float uTime;${NOISE}${FOG}${SEAM}
     void main(){
-      vec3 p=vW; float warp=fbm(p*.7);
-      ${floor ? `
-      float puff=fbm(vec3(p.x*.8,1.,p.z*.8)+warp);
-      float fib=n3(vec3(p.x*22.+warp*30.,3.,p.z*22.-warp*26.));
-      vec3 c=mix(vec3(.004,.035,.06),vec3(.02,.17,.19),smoothstep(.25,.75,puff))*(.55+.8*fib);
-      float d=abs(p.x-seam(p.z)+(fib-.5)*.16+(warp-.5)*.5);
-      float w=.10+.20*pow(n3(vec3(p.z*.35,0.,4.)),2.);
-      float pulse=.75+.25*sin(p.z*.9+uTime*2.2);
+      vec3 p=vW;vec2 q=vUv;float warp=fbm(p*.7);
+      // walls: soft padded rings, coloured by the part of the site you are in
+      float wf=n3(vec3(q.x*3.5+warp*7.,q.y*26.+warp*22.,2.)),wp=fbm(vec3(q*.55,8.)+warp*.6);
+      float ring=abs(sin((p.z+(warp-.5)*1.1)*.62));
+      vec3 wall=mix(uFog*.10+vec3(.006,.002,.03),uFog*.95+vec3(.02,.004,.05),smoothstep(.3,.75,wp))*(.45+wf);
+      wall*=.42+.75*pow(ring,.55);wall+=uFog.brg*.5*smoothstep(.6,.8,wp)*wf;wall+=vec3(.55,.03,.20)*exp(-p.y*.9)*.4*(.5+wf);
+      // floor: the Yakumama rug and its river
+      float fp=fbm(vec3(p.x*.8,1.,p.z*.8)+warp),fib=n3(vec3(p.x*22.+warp*30.,3.,p.z*22.-warp*26.));
+      vec3 c=mix(vec3(.004,.035,.06),vec3(.02,.17,.19),smoothstep(.25,.75,fp))*(.55+.8*fib);
+      float d=abs(p.x-seam(p.z)+(fib-.5)*.16+(warp-.5)*.5),w=.10+.20*pow(n3(vec3(p.z*.35,0.,4.)),2.),pulse=.75+.25*sin(p.z*.9+uTime*2.2);
       c=mix(c,vec3(.75,.16,.03)*(.6+fib),smoothstep(w*4.2,w*1.2,d)*.75);
-      c+=vec3(2.4,.12,.42)*smoothstep(w*1.35,w*.35,d)*(.45+fib)*pulse;
-      c+=vec3(.55,.03,.16)*exp(-d*1.6)*.5;`
-      : `
-      float side=abs(p.x)>${(HW - .3).toFixed(2)}?1.:0.;
-      vec2 q=side>.5?vec2(p.z,p.y):vec2(p.z,p.x);
-      float fib=n3(vec3(q.x*3.5+warp*7.,q.y*26.+warp*22.,2.));
-      float puff=fbm(vec3(q*.55,8.)+warp*.6);
-      vec3 c=mix(uFog*.10+vec3(.006,.002,.03),uFog*.95+vec3(.02,.004,.05),smoothstep(.3,.75,puff))*(.45+fib);
-      c+=vec3(.55,.03,.20)*exp(-p.y*1.1)*.35*side*(.5+fib);
-      c+=uFog.brg*.5*smoothstep(.6,.8,puff)*fib;`}
+      c+=vec3(2.4,.12,.42)*smoothstep(w*1.35,w*.35,d)*(.45+fib)*pulse;c+=vec3(.55,.03,.16)*exp(-d*1.6)*.5;
+      c=mix(c,wall,smoothstep(.22,1.25,p.y+(warp-.5)*1.1+(fib-.5)*.25));
       gl_FragColor=vec4(fogged(c,vW,.036),1.);
       #include <colorspace_fragment>
     }` });
@@ -104,12 +98,14 @@ function start() {
   let end;
   {
     const total = document.documentElement.scrollHeight / vh() - 1; end = 6 - total * STEP;
-    const L = 14 - (end - 7), mid = 14 - L / 2; // the hall opens just before the sun
-    const plane = (w, h, x, y, rx, ry, f) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), hallMat(f)); m.position.set(x, y, mid); m.rotation.set(rx, ry, 0, 'YXZ'); hall.add(m); };
-    plane(HW * 2, L, 0, 0, -Math.PI / 2, 0, true); plane(HW * 2, L, 0, H, Math.PI / 2, 0, false);
-    plane(L, H, -HW, H / 2, 0, Math.PI / 2, false); plane(L, H, HW, H / 2, 0, -Math.PI / 2, false);
-    [[-1, 4.9, [2.2, .12, .75]], [-1, .5, [2.3, .45, .06]], [1, 5.1, [.12, .9, 2.0]], [1, .75, [2.2, .12, .75]]].forEach(([s, y, c], i) => {
-      const pts = []; for (let k = 0; k <= 160; k++) { const z = 14 - L * k / 160; pts.push(new THREE.Vector3(s * (HW - .16), y + Math.sin(k * .55 + i * 2) * .22 + Math.sin(k * .21 + i) * .3, z)); }
+    const L = 14 - (end - 7); // the tunnel opens just before the sun
+    const SIDES = 72, RINGS = Math.ceil(L / 1.5), tp = [], tu = [], ti = [];
+    for (let r = 0; r <= RINGS; r++) for (let k = 0; k <= SIDES; k++) { const a = (k / SIDES * 2 - 1) * Math.PI, [x, y] = tubeAt(a), z = 14 - L * r / RINGS; tp.push(x, y, z); tu.push(z, a * R0); }
+    for (let r = 0; r < RINGS; r++) for (let k = 0; k < SIDES; k++) { const n = r * (SIDES + 1) + k, m = n + SIDES + 1; ti.push(n, m, n + 1, m, m + 1, n + 1); }
+    const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3)); tg.setAttribute('uv', new THREE.Float32BufferAttribute(tu, 2)); tg.setIndex(ti); hall.add(new THREE.Mesh(tg, tubeMat));
+    // yarn follows the curve of the wall and winds slowly around it
+    [[-.75, [2.2, .12, .75]], [-1.9, [2.3, .45, .06]], [.6, [.12, .9, 2.0]], [1.85, [2.2, .12, .75]]].forEach(([a, c], i) => {
+      const pts = []; for (let k = 0; k <= 160; k++) { const [x, y] = tubeAt(a + Math.sin(k * .3 + i * 2) * .07 + Math.sin(k * .11 + i) * .16, R0 - .14); pts.push(new THREE.Vector3(x, y, 14 - L * k / 160)); }
       hall.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 900, .045, 6), yarnMat(new THREE.Color(...c))));
     });
     sun.position.set(0, small ? 4.6 : 3.6, end - 17);
@@ -147,9 +143,9 @@ function start() {
 
   // ---- metal rain, only around Yakumama
   const N = small ? 260 : 620, rp = new Float32Array(N * 6), re = new Float32Array(N * 2);
-  for (let i = 0; i < N; i++) { const x = (Math.random() * 2 - 1) * HW, z = (Math.random() * 2 - 1) * 8, y = Math.random() * H; rp.set([x, y, z, x, y, z], i * 6); re[i * 2 + 1] = 1; }
+  for (let i = 0; i < N; i++) { const x = (Math.random() * 2 - 1) * R0 * .85, z = (Math.random() * 2 - 1) * 8, y = Math.random() * 9; rp.set([x, y, z, x, y, z], i * 6); re[i * 2 + 1] = 1; }
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg.setAttribute('e', new THREE.BufferAttribute(re, 1));
-  const rain = new THREE.LineSegments(rg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: G, vertexShader: `attribute float e;uniform float uTime;varying float a;void main(){vec3 p=position;float s=2.6+fract(p.x*7.3)*1.6;p.y=mod(p.y-uTime*s,${H.toFixed(1)})+e*.22;a=e*smoothstep(8.,4.,abs(p.z));gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`, fragmentShader: `varying float a;void main(){gl_FragColor=vec4(vec3(.45,.95,1.1)*a*.75,1.);
+  const rain = new THREE.LineSegments(rg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: G, vertexShader: `attribute float e;uniform float uTime;varying float a;void main(){vec3 p=position;float s=2.6+fract(p.x*7.3)*1.6;float top=${CY.toFixed(1)}+sqrt(${(R0 * R0).toFixed(2)}-p.x*p.x);p.y=mod(p.y-uTime*s,top)+e*.22;a=e*smoothstep(8.,4.,abs(p.z));gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`, fragmentShader: `varying float a;void main(){gl_FragColor=vec4(vec3(.45,.95,1.1)*a*.75,1.);
     #include <colorspace_fragment>
     }` }));
   rain.position.z = rainZ; rain.frustumCulled = false; scene.add(rain);

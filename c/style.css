@@ -23,5 +23,8 @@ h2{font:820 clamp(1.6rem,2.7vw,2.6rem)/1.04 Anybody;font-stretch:135%;letter-spa
 .mail{display:inline-block;font:800 clamp(1.25rem,2.1vw,1.75rem)/1.15 Anybody;font-stretch:110%;margin:1rem 0 .3rem;text-decoration-thickness:.09em;text-underline-offset:.16em}
 .gallery{background:var(--card);color:var(--ink);border-radius:2.2rem 1.8rem 2.4rem 1.7rem}.gallery::backdrop{background:#1d0f5299}.gallery-head h2,.gallery-close{margin:0}
 .no-webgl #scene{display:none}.no-webgl body{background:linear-gradient(#a9d6f2,#ffeadb 20%,#ff9f66 55%,#46107c)}
+/* While walking, cards stay in place and fade instead of scrolling away. */
+.walk section{height:150vh}.walk #entrance{height:130vh}.walk #contact{height:100vh;height:100svh}
+.walk .pin{position:fixed;inset:0 0 auto}.walk .pin.away,.walk .pin.away *{pointer-events:none}
 @media(max-width:640px){header .wordmark{font-size:.68rem}nav{gap:.85rem;font-size:.86rem;font-stretch:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

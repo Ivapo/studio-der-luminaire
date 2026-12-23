@@ -12,3 +12,16 @@ Three proposals for the studio's website, in plain HTML, CSS and JavaScript. The
 Run it: `python3 -m http.server 4173`, then open http://localhost:4173
 
 Test the game rules: `npm test`
+
+## Where to change things
+
+- Portfolio texts and pictures: `shared/projects.js`. Bio and contact texts: `index.html` in each version.
+- Fonts and flat colours: the top of `style.css` in each version.
+- Colours of the spaces: `stops` in `a/main.js`, `ZONES` in `b/land.js`, `HOURS` in `c/hall.js`.
+- The route through the hall in C: `STOPS` in `c/main.js` (where you stand, what you look at, what time it is).
+
+## Still open
+
+- A photo of Maria for the bio, and a check of all texts by the studio
+- Photo credits
+- Which version to continue with, then the studio's own brand style

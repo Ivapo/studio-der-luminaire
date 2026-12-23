@@ -51,7 +51,7 @@ function start() {
   }
   const R = -Math.PI / 2, L = Math.PI / 2, x = HALL.hw - .12;
   hang('portrait', null, { p: [x, 3.3, -9.2], w: 4, ry: R, glow: '#ff6a2b' }); hang('making', null, { p: [x, 3.6, -14], w: 2.7, ry: R, glow: '#1fb4ff' });
-  hang('playground-climb', 'playground', { p: [-5.6, 4.9, -17], w: 4.2, ry: .35, yarn: true, glow: '#ff4fa3' }); hang('playground-night', 'playground', { p: [-.5, 4.3, -17.8], w: 2.8, ry: -.1, yarn: true, glow: '#8a5cff' });
+  hang('playground-climb', 'playground', { p: [-5.6, 4.9, -17], w: 4.2, ry: .35, yarn: true, glow: '#ff4fa3' }); hang('playground-night', 'playground', { p: [-2, 4.9, -18.4], w: 2.8, ry: -.1, yarn: true, glow: '#8a5cff' });
   hang('cut-woolo-sun', 'woolographic', { p: [x, 3.7, -20], w: 3.6, ry: R, cut: true, glow: '#ff8a1f' }); hang('cut-woolo-coast', 'woolographic', { p: [x, 3.7, -24.3], w: 3.2, ry: R, cut: true, glow: '#19b7d8' }); hang('cut-woolo-night', 'woolographic', { p: [x, 3.7, -28.6], w: 3.4, ry: R, cut: true, glow: '#ff3f6a' });
   hang('meteoros-sun', 'meteoros', { p: [-x, 3.9, -24.5], w: 3.2, ry: L, glow: '#ff6a2b' });
   hang('light', 'light', { p: [x, 3.6, -33.3], w: 2.7, ry: R, glow: '#ffa21f' });
@@ -96,7 +96,12 @@ function start() {
     if (!plain) { if (!composer) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), .45, .6, 1); composer.addPass(bloom); composer.addPass(new OutputPass()); } composer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight); } };
   resize(); addEventListener('resize', resize);
 
-  STOPS.forEach(s => s.el = document.getElementById(s.id));
+  STOPS.forEach(s => { s.el = document.getElementById(s.id); s.pin = s.el.querySelector('.pin'); });
+  document.documentElement.classList.add('walk');
+  // The route is one curve through all the stops, so there are no corners in it.
+  const path = new THREE.CatmullRomCurve3(STOPS.map(s => s.p), false, 'catmullrom', .5), gaze = new THREE.CatmullRomCurve3(STOPS.map(s => s.l), false, 'catmullrom', .5);
+  // Cards are faded out while you are elsewhere; keyboard focus walks you to them.
+  document.querySelector('main').addEventListener('focusin', e => { const n = STOPS.findIndex(s => s.el.contains(e.target)); if (n > 0 && STOPS[n].pin.classList.contains('away')) scrollTo({ top: n === STOPS.length - 1 ? 1e6 : STOPS[n].el.offsetTop + STOPS[n].el.offsetHeight / 2 - innerHeight / 2 }); });
   const links = [...document.querySelectorAll('nav a')], areas = ['bio', 'portfolio', 'contact'].map(i => document.getElementById(i)), root = document.documentElement;
   let cur = scrollY, last = performance.now(), sx = 0, sy = 0, first = true; const pos = new THREE.Vector3(), look = new THREE.Vector3(), side = new THREE.Vector3();
   function frame(now) {
@@ -104,15 +109,16 @@ function start() {
     if (raw < .2) slow = slow * .96 + raw * .04;
     if (++frames > 90 && slow > .021 && (cap > .8 || !plain)) { if (cap > 1) cap = Math.max(1, cap - .3); else if (!plain) { plain = true; composer = null; } else cap = .75; frames = 0; slow = 0; resize(); }
     cur += calm || first ? scrollY - cur : (scrollY - cur) * (1 - Math.exp(-dt * 5)); if (!calm) G.uTime.value += dt; const t = G.uTime.value;
-    // Stand still in front of a work for a while, then walk to the next.
     const H = innerHeight, mid = e => e.offsetTop + e.offsetHeight / 2 - H / 2, at = STOPS.map((s, n) => n ? n === STOPS.length - 1 ? document.documentElement.scrollHeight - H : mid(s.el) : 0);
     let i = 0; while (i < STOPS.length - 2 && at[i + 1] <= cur) i++;
-    const A = STOPS[i], B = STOPS[i + 1], k = THREE.MathUtils.smootherstep((cur - at[i]) / (at[i + 1] - at[i]), .16, .84);
-    pos.lerpVectors(A.p, B.p, k); look.lerpVectors(A.l, B.l, k); sx += (mx - sx) * dt * 3; sy += (my - sy) * dt * 3;
+    const A = STOPS[i], B = STOPS[i + 1], q = THREE.MathUtils.clamp((cur - at[i]) / (at[i + 1] - at[i]), 0, 1);
+    const k = q - .55 * Math.sin(q * Math.PI * 2) / (Math.PI * 2), along = (i + k) / (STOPS.length - 1); // slower near a work, never still
+    path.getPoint(along, pos); gaze.getPoint(along, look);
+    STOPS.forEach((s, n) => { const d = i + q - n, o = 1 - THREE.MathUtils.smoothstep(Math.abs(d), .3, .47); if (o === s.o) return; s.o = o; s.pin.style.opacity = o; s.pin.style.transform = calm ? '' : `translate3d(0,${(-Math.sign(d) * (1 - o) * 5).toFixed(2)}vh,0)`; s.pin.classList.toggle('away', o < .5); }); sx += (mx - sx) * dt * 3; sy += (my - sy) * dt * 3;
     camera.position.copy(pos); camera.lookAt(look);
     if (!calm) { side.set(1, 0, 0).applyQuaternion(camera.quaternion); camera.position.addScaledVector(side, sx * .35); camera.position.y -= sy * .15; camera.lookAt(look.addScaledVector(side, sx * .5)); }
     const shift = A.shift + (B.shift - A.shift) * k, tall = camera.aspect < 1; camera.setViewOffset(innerWidth, H, tall ? 0 : -innerWidth * .13 * shift, tall ? H * .17 * shift : 0, innerWidth, H); camera.updateProjectionMatrix(); G.uCam.value.copy(camera.position);
-    setHour(G, (k < .5 ? A : B).hour, calm || first ? 1 : 1 - Math.exp(-dt * 1.9)); first = false;
+    setHour(G, A.hour); setHour(G, B.hour, THREE.MathUtils.smoothstep(k, 0, 1)); first = false; // the light follows the scroll
     for (const o of fuzzies) { const far = o.home.distanceTo(camera.position); o.m.geometry.instanceCount = far > 16 ? Math.ceil(SHELLS / 2) : SHELLS;
       o.vel += (((o.held ? 1 : 0) - o.press) * 150 - o.vel * 9) * dt; o.press += o.vel * dt; o.u.uPress.value = o.press; o.m.scale.set(o.sq[0] * (1 + o.press * .14), o.sq[1] * (1 - o.press * .3), o.sq[2] * (1 + o.press * .14));
       o.rv *= Math.exp(-dt * 1.4); if (!calm) { o.m.rotation.y += (o.rv + (o.float ? o.spin : 0)) * dt; o.m.position.y = o.home.y + Math.sin(t * .8 + o.phase) * o.float; } }
