@@ -1,0 +1,37 @@
+:root{--ink:#17105c;--white:#fffaf6}
+html{background:#cfe6f5;color:var(--ink)}
+body{font:500 clamp(1.08rem,1rem + .4vw,1.35rem)/1.5 Familjen,sans-serif}
+#land{position:fixed;inset:0;width:100%;height:100%}
+header{position:fixed;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;padding:clamp(1rem,2.4vw,2rem)}
+header a{text-decoration:none}header .wordmark{font-size:.82rem;visibility:hidden;opacity:0;transition:opacity .4s}
+.inside header .wordmark{visibility:visible;opacity:1}
+nav{display:flex;gap:clamp(1rem,2.5vw,2.2rem);font:500 .92rem Unbounded}
+nav a{padding:.4rem 0;border-bottom:3px solid transparent}nav a:hover,nav a[aria-current]{border-color:currentColor}
+:focus-visible{outline:3px solid var(--ink);outline-offset:5px;border-radius:4px}
+#walk{position:relative;z-index:2;overflow-x:clip}
+#track{position:sticky;top:0;height:100vh;height:100svh;width:max-content;display:flex;will-change:transform}
+section{height:100%;flex:none;position:relative;display:flex;align-items:center;gap:clamp(2rem,5vw,5rem);padding:5.5rem clamp(1.5rem,6vw,7rem) 13vh}
+#entrance{width:100vw;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3vh;padding-top:clamp(5rem,13vh,8rem)}
+h1{font-size:min(11.6vw,15.5vh)}#entrance p{max-width:36ch;font-size:1.15em}
+h2{font:600 clamp(1.7rem,3.3vw,3.2rem)/1.08 Unbounded;letter-spacing:-.035em;margin-bottom:1.1rem;text-wrap:balance}
+.copy{width:min(31rem,82vw);flex:none}.copy p+p{margin-top:.9em}
+/* Text stays in the sky, above the hills. */
+section .copy{align-self:flex-start;margin-top:4vh}
+.work{flex:none;padding:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.work:hover{transform:rotate(-1.2deg) scale(1.025)}
+.work img,.photo{height:var(--h,56vh);width:auto;max-width:86vw;object-fit:cover}
+.cut img{object-fit:contain}
+.photo,.work:not(.cut) img{box-shadow:0 3vh 5vh -1.5vh #17105c70}
+.soft{border-radius:46% 54% 50% 50%/52% 46% 54% 48%}
+.work:not(.cut) img{border-radius:2.2vh 2.8vh 2vh 3vh}
+.cut img{filter:drop-shadow(0 2.6vh 2.2vh #17105c66)}
+.low{align-self:flex-end;--h:34vh}.high{align-self:flex-start}
+.more{margin-top:1.3rem;padding:.8em 1.3em;font:600 .92rem Unbounded;background:var(--ink);color:var(--white);border-radius:1.7em 1.4em 1.8em 1.3em}
+.more:hover{background:#d8155f}
+#contact{width:100vw;justify-content:flex-start}#contact .copy{width:min(46rem,88vw)}#contact .hang{height:58vh;margin-left:auto;transform:rotate(4deg);filter:drop-shadow(0 2.6vh 2.2vh #17105c66)}@media(max-width:900px){#contact .hang{display:none}}
+.mail{display:inline-block;font:700 clamp(1.25rem,3.3vw,3rem)/1.15 Unbounded;letter-spacing:-.04em;margin:1.2rem 0 .4rem;text-decoration-thickness:.08em;text-underline-offset:.16em}
+.gallery{background:var(--white);color:var(--ink);border-radius:2.4rem 2rem 2.6rem 1.9rem}.gallery::backdrop{background:#17105c99}.gallery-head h2{margin:0}
+.gallery-close{background:var(--ink);color:var(--white);font:600 .9rem Unbounded;border-radius:1.6em}
+@media(max-width:640px){header .wordmark{font-size:.68rem}nav{font-size:.76rem}section{gap:1.6rem}.work img,.photo{--h:44vh}.low{--h:27vh}
+ .group{gap:1.6rem}}
+@media(prefers-reduced-motion:reduce){.work{transition:none}}

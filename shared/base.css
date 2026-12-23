@@ -1,0 +1,18 @@
+@font-face{font-family:Anybody;src:url(../fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:"Martian Mono";src:url(../fonts/martian-mono.woff2) format("woff2");font-weight:100 800;font-stretch:75% 112.5%;font-display:swap}
+@font-face{font-family:Unbounded;src:url(../fonts/unbounded.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:Familjen;src:url(../fonts/familjen.woff2) format("woff2");font-weight:400 700;font-display:swap}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+.wordmark{font-family:"Martian Mono";font-weight:800;font-stretch:112.5%;line-height:.92;letter-spacing:-.05em;text-transform:uppercase}
+.wordmark span{display:block}
+.gallery{width:min(1180px,94vw);max-width:none;max-height:92dvh;margin:auto;padding:clamp(1.2rem,3vw,2.6rem);border:0;overflow:auto;overscroll-behavior:contain}
+.gallery-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.8rem}
+.gallery p{max-width:60ch;margin-bottom:1.6rem}
+.gallery-close{padding:.7em 1.1em}
+.gallery-images{columns:2;column-gap:1rem}
+.gallery-images img{width:100%;margin-bottom:1rem;break-inside:avoid}
+@media(max-width:640px){.gallery-images{columns:1}}
