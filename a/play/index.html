@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The well: Studio der Luminaire</title>
+<meta name="theme-color" content="#12043a"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff5a2b'/%3E%3Cpath d='M9 21a5 5 0 0 1 1-9 7 7 0 0 1 13 1 4 4 0 0 1 1 8z' fill='%2322086e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../shared/base.css"><link rel="stylesheet" href="../../shared/play.css">
+<link rel="stylesheet" href="style.css"><script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js"}}</script></head><body>
+<canvas id="scene" aria-label="Looking down into a well where blocks of wool fall"></canvas>
+<header><a href="../">Back to the hall</a><h1>The well</h1></header>
+<dl class="score"><div><dt>Score</dt><dd id="score">0</dd></div><div><dt>Layers</dt><dd id="layers">0</dd></div><div><dt>Best</dt><dd id="best">0</dd></div></dl>
+<div class="panel" id="panel"><h2 id="title">Fill the well with wool</h2><p id="text">Turn each block and let it down. A full layer disappears.</p><button type="button" id="start">Start</button>
+<p class="keys"><kbd>arrows</kbd> move <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd> turn <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> turn back <kbd>space</kbd> drop <kbd>P</kbd> pause</p></div>
+<div class="pad" id="pad"><div class="cross"><button type="button" data-a="up" aria-label="Move up">▲</button><button type="button" data-a="left" aria-label="Move left">◀</button><button type="button" data-a="right" aria-label="Move right">▶</button><button type="button" data-a="down" aria-label="Move down">▼</button></div>
+<div class="turns"><button type="button" data-a="tipx">Tip ↕</button><button type="button" data-a="tipy">Tip ↔</button><button type="button" data-a="spin">Spin ↻</button><button type="button" data-a="drop" class="drop">Drop</button></div></div>
+<script type="module" src="main.js"></script></body></html>

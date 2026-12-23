@@ -36,3 +36,4 @@ blockquote footer{margin-top:1.6rem}
 .no-webgl #scene{display:none}.no-webgl{background:linear-gradient(#12043a,#0b4a55 50%,#a1206a 80%,#ff6a2b)}
 @media(max-width:640px){header .wordmark{font-size:.68rem}nav{font-stretch:100%}.pin{padding-bottom:2.2rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:640px){nav{gap:.85rem;font-size:.9rem}}

@@ -1,0 +1,12 @@
+:root{--fg:#fff3ea;--bg:#12043a;--hot:#ff4fa3}html{background:#12043a}
+.score{position:fixed;z-index:2;left:clamp(.9rem,2.2vw,1.7rem);top:5rem;display:grid;gap:.9rem}
+.score dt{font-size:1rem}.score dd{margin:0;font:850 clamp(1.4rem,2.6vw,2.3rem)/1 Anybody;font-stretch:120%;font-variant-numeric:tabular-nums}
+.panel{background:radial-gradient(#12043ae6,#12043a55 65%,#12043a00)}
+.panel .keys{max-width:none;line-height:2;margin-top:.8rem;font-size:1rem}kbd{font:700 .95rem Anybody;background:#fff3ea2b;padding:.2em .5em;border-radius:.5em;margin-right:.15em}
+.pad{position:fixed;z-index:2;inset:auto 0 max(1rem,env(safe-area-inset-bottom));display:none;justify-content:space-between;align-items:end;padding:0 1rem;pointer-events:none}
+.pad button{pointer-events:auto;background:#fff3ea;color:#12043a;font:750 .95rem Anybody;border-radius:1.1em 1em 1.2em .9em;min-height:3rem;touch-action:manipulation}
+.cross{display:grid;grid-template:repeat(3,3rem)/repeat(3,3rem);grid-template-areas:". u ." "l . r" ". d ."}
+.cross button:nth-child(1){grid-area:u}.cross button:nth-child(2){grid-area:l}.cross button:nth-child(3){grid-area:r}.cross button:nth-child(4){grid-area:d}
+.turns{display:grid;grid-template-columns:5rem 5rem;gap:.4rem}.pad .drop{background:#ff4fa3}
+@media(pointer:coarse){.pad{display:flex}.panel .keys{max-width:none;line-height:2;display:none}}
+@media(max-width:640px){.score{top:3.7rem;right:.9rem;grid-auto-flow:column;justify-content:space-between}.score div{display:flex;gap:.5rem;align-items:baseline}.score dd{font-size:1.25rem}}

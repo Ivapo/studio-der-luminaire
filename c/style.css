@@ -1,0 +1,27 @@
+:root{--ink:#1d0f52;--card:#fff6ee;--pink:#e3256f}
+html{background:#ffe9df;color:var(--ink);scroll-behavior:smooth}
+body{font:500 clamp(1.05rem,1rem + .35vw,1.3rem)/1.5 Familjen,sans-serif;overflow-x:clip}
+#scene{position:fixed;inset:0;width:100%;height:100%;touch-action:pan-y}
+header{position:fixed;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;padding:clamp(1rem,2.4vw,2rem);pointer-events:none;transition:color .6s}
+.night header{color:var(--card)}
+header a{pointer-events:auto;text-decoration:none}header .wordmark{font-size:.82rem;visibility:hidden;opacity:0;transition:opacity .4s}
+.inside header .wordmark{visibility:visible;opacity:1}
+nav{display:flex;gap:clamp(1rem,2.5vw,2.2rem);font:700 1rem Anybody;font-stretch:120%}
+nav a{padding:.35rem 0;border-bottom:3px solid transparent}nav a:hover,nav a[aria-current]{border-color:currentColor}
+:focus-visible{outline:3px solid var(--pink);outline-offset:5px}
+main{position:relative;z-index:2;pointer-events:none}main a,main button{pointer-events:auto}
+section{height:200vh}#entrance{height:150vh}
+.pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(1rem,3.4vw,3rem)}
+#entrance .pin{justify-content:space-between;padding-top:clamp(5rem,12vh,7.5rem)}
+h1{font-size:min(11.6vw,17vh)}#entrance p{max-width:26ch;font-size:1.15em;font-weight:600}
+/* Texts are the labels you find beside a work. */
+.label{width:min(29rem,100%);background:var(--card);color:var(--ink);padding:clamp(1.2rem,2.2vw,1.9rem);border-radius:1.7rem 1.3rem 1.9rem 1.2rem}
+.label p+p{margin-top:.8em}
+h2{font:820 clamp(1.6rem,2.7vw,2.6rem)/1.04 Anybody;font-stretch:135%;letter-spacing:-.02em;margin-bottom:.7rem;text-wrap:balance}
+.label button,.gallery-close{margin-top:1.1rem;padding:.7em 1.2em;background:var(--ink);color:var(--card);font:700 1rem Anybody;font-stretch:115%;border-radius:1.6em 1.3em 1.7em 1.2em}
+.label button:hover{background:var(--pink)}
+.mail{display:inline-block;font:800 clamp(1.25rem,2.1vw,1.75rem)/1.15 Anybody;font-stretch:110%;margin:1rem 0 .3rem;text-decoration-thickness:.09em;text-underline-offset:.16em}
+.gallery{background:var(--card);color:var(--ink);border-radius:2.2rem 1.8rem 2.4rem 1.7rem}.gallery::backdrop{background:#1d0f5299}.gallery-head h2,.gallery-close{margin:0}
+.no-webgl #scene{display:none}.no-webgl body{background:linear-gradient(#a9d6f2,#ffeadb 20%,#ff9f66 55%,#46107c)}
+@media(max-width:640px){header .wordmark{font-size:.68rem}nav{gap:.85rem;font-size:.86rem;font-stretch:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
