@@ -2,6 +2,8 @@
 
 Three proposals for the studio's website, in plain HTML, CSS and JavaScript. There is no build step.
 
+Live: https://ivapo.github.io/studio-der-luminaire/ (GitHub Pages, published from `main` on every push)
+
 - `a/`: the more cyberpunk one, a 3D hall that leads to the sun
 - `b/`: the softer one, a sideways walk along a wool landscape
 - `c/`: in between, one big hall that goes from morning to night
